@@ -1,8 +1,8 @@
-/* Extra tools: speech-to-text (Whisper in the browser) + silence remover */
+/* Extra tools: speech-to-text (Whisper in the browser) + fade */
 document.addEventListener('DOMContentLoaded', () => {
   const $ = id => document.getElementById(id), C = window.NabraCtx;
   const ts = (s, comma) => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = (s % 60).toFixed(3); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${x.padStart(6, '0')}`.replace('.', comma ? ',' : '.'); };
-  let asr = null;
+  let asr = null, asrId = '';
 
   async function toMono16k(buf) {
     const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000);
@@ -20,37 +20,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function text() {
-    C.say('جاري تحميل نموذج التفريغ (أول مرة بس، حوالي 80 ميجا)...');
-    if (!asr) {
+    const id = $('tlModel') ? $('tlModel').value : 'Xenova/whisper-small';
+    if (!asr || asrId !== id) {
+      C.say('جاري تحميل نموذج التفريغ (أول مرة بس)...', 0, 1);
       const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/+esm');
-      asr = await pipeline('automatic-speech-recognition', 'Xenova/whisper-base', {
-        progress_callback: p => p.status === 'progress' && C.say(`تحميل النموذج ${Math.round(p.progress)}%`)
+      const fl = {}; let last = 1;
+      asr = await pipeline('automatic-speech-recognition', id, {
+        dtype: 'q8',
+        progress_callback: p => {
+          if (p.status !== 'progress' || !p.total) return;
+          fl[p.file] = [p.loaded, p.total]; let l = 0, t = 0; for (const k in fl) { l += fl[k][0]; t += fl[k][1]; }
+          last = Math.max(last, Math.min(99, Math.floor(l / t * 100)));
+          C.say('تحميل نموذج التفريغ (أول مرة بس) ' + last + '%', 0, last);
+        }
       });
+      asrId = id;
     }
-    C.say('جاري تفريغ الكلام... ممكن ياخد وقت على الملفات الطويلة');
+    C.say('جاري تفريغ الكلام... ممكن ياخد وقت على الملفات الطويلة', 0, null);
     const lang = $('tlLang').value || null;
     const r = await asr(await toMono16k(C.buf), { language: lang, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5, return_timestamps: true });
     showText(r.text, r.chunks || [{ timestamp: [0, C.buf.duration], text: r.text }]);
     C.say('تم التفريغ ✓ راجع النص قبل الاستخدام، الدقة بتتأثر بوضوح الصوت');
   }
 
-  async function silence() {
-    const b = C.buf, sr = b.sampleRate, win = Math.floor(sr * 0.02), thr = Math.pow(10, +$('tlThr').value / 20);
-    const ch = [...Array(b.numberOfChannels).keys()].map(i => b.getChannelData(i));
-    const loud = [];
-    for (let i = 0; i + win <= b.length; i += win) { let m = 0; for (let k = i; k < i + win; k++) m = Math.max(m, Math.abs(ch[0][k])); loud.push(m > thr); }
-    const pad = 5, minGap = 20; // 0.1s padding, 0.4s min silence
-    const keep = loud.map(() => false);
-    loud.forEach((l, i) => { if (l) for (let k = Math.max(0, i - pad); k <= Math.min(loud.length - 1, i + pad); k++) keep[k] = true; });
-    let gap = 0; const idx = [];
-    keep.forEach((k, i) => { if (!k) gap++; else { if (gap > 0 && gap < minGap) for (let g = i - gap; g < i; g++) idx.push(g); gap = 0; idx.push(i); } });
-    if (!idx.length) throw new Error('الصوت كله اتعتبر صمت. جرّب حد أقل حساسية');
-    const out = new AudioBuffer({ length: idx.length * win, numberOfChannels: b.numberOfChannels, sampleRate: sr });
-    ch.forEach((d, c) => { const o = out.getChannelData(c); idx.forEach((w, j) => o.set(d.subarray(w * win, w * win + win), j * win)); });
-    const saved = Math.round((1 - out.duration / b.duration) * 100);
-    C.publish(await NabraEngines.encodeWAV(NabraEngines.processAudioBuffer(out, {})), 'no-silence.wav');
-    C.say(`تم ✓ اتشالت ${saved}% من الملف (صمت)`);
-  }
   async function fade() {
     const b = C.buf, g = +$('tlGain').value / 100, fi = +$('tlFadeIn').value, fo = +$('tlFadeOut').value, sr = b.sampleRate;
     const out = new AudioBuffer({ length: b.length, numberOfChannels: b.numberOfChannels, sampleRate: sr });
@@ -63,9 +55,9 @@ document.addEventListener('DOMContentLoaded', () => {
         o[i] = Math.max(-1, Math.min(1, d[i] * k));
       }
     }
-    C.publish(await NabraEngines.encodeWAV(NabraEngines.processAudioBuffer(out, {})), 'volume-fade.wav');
+    await C.publish(await NabraEngines.encodeWAV(NabraEngines.processAudioBuffer(out, {})), 'volume-fade.wav');
   }
-  window.NabraExtra = { text, silence, fade };
+  window.NabraExtra = { text, fade };
   const want = (location.hash.match(/t=(\w+)/) || [])[1];
   if (want) { document.querySelector('[data-tab="tools"]').click(); const b = document.querySelector(`.tl-mode[data-mode="${want}"]`); if (b) b.click(); }
 });

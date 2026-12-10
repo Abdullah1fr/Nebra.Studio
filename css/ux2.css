@@ -1,0 +1,21 @@
+/* UX layer 2 */
+.cp{display:flex;align-items:center;gap:12px;background:var(--surface-elevated);border:1px solid var(--border-color);border-radius:14px;padding:10px 14px;direction:ltr;margin-top:10px}
+.cp-b{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer;flex:none}
+.cp-r{flex:1;min-width:0;accent-color:var(--accent);height:32px}
+.cp-t{font-size:.8rem;color:var(--text-secondary);min-width:88px;text-align:center}
+.tl-bar{height:8px;border-radius:99px;background:var(--surface-subtle);border:1px solid var(--border-color);overflow:hidden;margin-top:8px}
+.tl-bar[hidden]{display:none}
+.tl-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.img-list{display:flex;flex-direction:column;gap:8px}
+.img-it{display:flex;align-items:center;gap:10px;background:var(--surface-elevated);border:1px solid var(--border-color);border-radius:12px;padding:8px}
+.img-it img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.img-it label{flex:1;font-size:.8rem;display:flex;flex-direction:column;gap:4px}
+.img-it input{width:100%}
+.tl-out .track-download-btn{justify-content:center;min-height:50px}
+@media(max-width:760px){
+.nav-tabs{justify-self:stretch;width:100%;box-sizing:border-box;border-radius:0;border-width:1px 0 0;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.tab-btn{min-height:64px;font-size:.78rem;font-weight:700}
+.tab-btn svg{width:26px!important;height:26px!important}
+body.app{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.toast-host{bottom:calc(104px + env(safe-area-inset-bottom))}
+}
