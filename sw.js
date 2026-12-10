@@ -1,5 +1,5 @@
-const CACHE_NAME = 'nabra-audio-v7';
-const LOCAL = ['./','./index.html','./css/style.css','./css/pro.css','./css/ux.css','./js/pro.js','./js/tools.js','./js/ai.js','./js/ux.js','./js/config.js','./privacy.html','./cut.html','./text.html','./pitch.html','./silence.html','./image.html','./fade.html','./js/audio-engines.js','./js/app.js','./manifest.json','./assets/icon.svg'];
+const CACHE_NAME = 'nabra-audio-v8';
+const LOCAL = ['./','./index.html','./css/style.css','./css/pro.css','./css/ux.css','./css/ux2.css','./css/ux3.css','./js/pro.js','./js/tools.js','./js/ai.js','./js/ux.js','./js/nav.js','./js/tools-ui.js','./js/editor.js','./js/config.js','./privacy.html','./cut.html','./text.html','./pitch.html','./silence.html','./image.html','./fade.html','./js/audio-engines.js','./js/app.js','./manifest.json','./assets/icon.svg'];
 const CDN = ['https://unpkg.com/lucide@0.469.0','https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'];
 
 self.addEventListener('install', (e) => {
