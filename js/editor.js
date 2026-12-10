@@ -66,7 +66,9 @@
   if (!FM.length) FM.push(['webm', 'WebM']);
   const SL = [['b', 'السطوع', 0, 200, 100], ['c', 'التباين', 0, 200, 100], ['s', 'تشبّع الألوان', 0, 300, 100], ['h', 'درجة اللون', -180, 180, 0], ['sh', 'الحدة', 0, 10, 0], ['bl', 'التمويه', 0, 10, 0]];
   const FX = [['none', 'بدون مؤثر'], ['zin', 'تكبير بطيء'], ['zout', 'تصغير بطيء'], ['fade', 'تلاشي'], ['pan', 'حركة جانبية']];
-  const TITLES = { fx: 'المؤثرات', adj: 'الألوان والإضاءة', txt: 'إضافة نص', set: 'إعدادات الفيديو' };
+  const PRESETS = [['none', 'بدون فلتر', {}], ['bw', 'أبيض وأسود', { g: 100, c: 110 }], ['warm', 'دافي', { sp: 25, s: 115, b: 105, h: -8 }], ['cool', 'بارد', { h: 10, s: 95, c: 105 }], ['vint', 'قديم', { sp: 60, c: 90, b: 105, s: 85 }], ['vivid', 'حيوي', { s: 160, c: 115 }], ['drama', 'درامي', { c: 140, b: 90, s: 110 }], ['fade', 'باهت', { c: 85, b: 110, s: 80 }]];
+  const BASE = { b: 100, c: 100, s: 100, h: 0, sh: 0, bl: 0, g: 0, sp: 0 };
+  const TITLES = { flt: 'الفلاتر', fx: 'المؤثرات', adj: 'الألوان والإضاءة', txt: 'إضافة نص', set: 'إعدادات الفيديو' };
   const SVG = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">${d}</svg>`;
   const IC = { prev: SVG('<path d="M6 6h2v12H6zM9.5 12 18 6v12z"/>'), next: SVG('<path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/>') };
   const tb = (k, ic, em, label) => `<button type="button" class="ed-t" data-sh="${k}"><i data-lucide="${ic}">${em}</i><span>${label}</span></button>`;
@@ -86,21 +88,22 @@
 <div class="ed-tb" id="edTb">
   <label class="ed-t" for="edAdd"><i data-lucide="image-plus">🎞</i><span>إضافة</span></label><input type="file" id="edAdd" accept="image/*,video/*" multiple>
   ${tb('txt', 'type', 'T', 'نص')}${act('edSplit', 'scissors', '✂', 'تقسيم')}${act('edDel', 'trash-2', '🗑', 'حذف')}<span class="ed-sep"></span>
-  ${tb('fx', 'sparkles', '✨', 'تأثيرات')}${tb('adj', 'sliders-horizontal', '🎨', 'ألوان')}${tb('set', 'settings-2', '⚙', 'إعدادات')}
+  ${tb('fx', 'sparkles', '✨', 'تأثيرات')}${tb('flt', 'wand-2', '🪄', 'فلتر')}${tb('adj', 'sliders-horizontal', '🎨', 'ألوان')}${tb('set', 'settings-2', '⚙', 'إعدادات')}
 </div></div>`;
 
   document.body.insertAdjacentHTML('beforeend', `<div class="ed-sheet" id="edSheet" role="dialog" aria-label="أدوات التعديل">
 <div class="ed-grip" id="edGrip"></div>
 <div class="ed-sh-hd"><b id="edShT"></b><button type="button" class="ed-done" id="edDone">تم ✓</button></div>
 <div data-p="fx" hidden><p class="ed-sub" id="edFxNote">اختار كليب صورة أو فيديو من التايم لاين الأول.</p><div class="ed-chips">${FX.map(f => `<button type="button" class="ed-chip" data-fx="${f[0]}">${f[1]}</button>`).join('')}</div></div>
+<div data-p="flt" hidden><p class="ed-sub">الفلتر بيتطبق على الفيديو كله، وتقدر تظبطه بعدها من "ألوان".</p><div class="ed-chips">${PRESETS.map(f => `<button type="button" class="ed-chip" data-pre="${f[0]}">${f[1]}</button>`).join('')}</div></div>
 <div data-p="adj" hidden>${SL.map(s => `<label class="ed-sl"><span>${s[1]}</span><b>${s[4]}</b><input type="range" data-a="${s[0]}" min="${s[2]}" max="${s[3]}" value="${s[4]}"></label>`).join('')}<button type="button" class="outline-btn" id="edRst" style="margin-top:12px">إعادة ضبط</button></div>
 <div data-p="txt" hidden><input class="select-input" id="edTxtIn" placeholder="اكتب النص هنا" maxlength="120"><div class="ed-chips" style="margin-top:10px"><button type="button" class="ed-chip" data-pos="bottom">النص تحت</button><button type="button" class="ed-chip" data-pos="top">النص فوق</button></div><button type="button" class="primary-btn ed-go" id="edTxtGo">إضافة النص</button></div>
 <div data-p="set" hidden><div class="ed-set"><div class="control-field"><label for="edAr">أبعاد الفيديو</label><select class="select-input" id="edAr">${op([['16:9', 'أفقي 16:9'], ['9:16', 'طولي 9:16 (ريلز)'], ['1:1', 'مربع 1:1'], ['4:5', 'بورتريه 4:5']], '16:9')}</select></div><div class="control-field"><label for="edRes">الدقة</label><select class="select-input" id="edRes">${op([[640, 'منخفضة (أسرع)'], [1280, 'HD 720'], [1920, 'Full HD 1080']], 1280)}</select></div><div class="control-field"><label for="edFps">الإطارات/ثانية</label><select class="select-input" id="edFps">${op([[24, '24'], [30, '30']], 30)}</select></div><div class="control-field"><label for="edFmt">صيغة التصدير</label><select class="select-input" id="edFmt">${op(FM, FM[0][0])}</select></div></div></div>
 </div>`);
   if (window.lucide && lucide.createIcons) { try { lucide.createIcons(); } catch (e) {} }
 
-  const clips = [], adj = { b: 100, c: 100, s: 100, h: 0, sh: 0, bl: 0 }, fmt = C.fmt;
-  let sel = null, T = 0, playing = false, pps = 40, ac = null, srcN = null, t0 = 0, from = 0, raf = 0, txtPos = 'bottom', cur = null;
+  const clips = [], adj = { b: 100, c: 100, s: 100, h: 0, sh: 0, bl: 0, g: 0, sp: 0 }, fmt = C.fmt;
+  let sel = null, T = 0, playing = false, pps = 40, ac = null, srcN = null, t0 = 0, from = 0, raf = 0, txtPos = 'bottom', cur = null, pre = 'none';
   const cv = $('#edCv'), cx = cv.getContext('2d'), ph = $('#edPh'), lane = $('#edLane'), sheet = $('#edSheet');
   const all = s => document.querySelectorAll(s);
 
@@ -120,7 +123,7 @@
 
   const dims = () => { const [a, b] = $('#edAr').value.split(':').map(Number), L = +$('#edRes').value; let w, h; if (a >= b) { w = L; h = Math.round(L * b / a); } else { h = L; w = Math.round(L * a / b); } return [w & ~1, h & ~1]; };
   const total = () => Math.max(C.buf ? C.buf.duration : 0, ...clips.map(k => k.start + k.dur), 1);
-  const flt = () => `brightness(${adj.b}%) contrast(${adj.c}%) saturate(${adj.s}%) hue-rotate(${adj.h}deg) blur(${adj.bl}px)` + (adj.sh ? ' url(#edSh)' : '');
+  const flt = () => `brightness(${adj.b}%) contrast(${adj.c}%) saturate(${adj.s}%) hue-rotate(${adj.h}deg) blur(${adj.bl}px) grayscale(${adj.g}%) sepia(${adj.sp}%)` + (adj.sh ? ' url(#edSh)' : '');
   function sync(t) {
     clips.forEach(k => { if (k.type !== 'video') return; const on = t >= k.start && t < k.start + k.dur, w = t - k.start + (k.trim || 0);
       if (on) { if (Math.abs(k.el.currentTime - w) > .3 || !playing) k.el.currentTime = w; if (playing && k.el.paused) k.el.play().catch(() => {}); if (!playing) k.el.pause(); } else if (!k.el.paused) k.el.pause(); });
@@ -214,9 +217,14 @@
     e.target.value = ''; drawTL(); tick(); syncPanel();
   };
 
-  // colour / light sliders
-  all('#edSheet input[data-a]').forEach(i => i.oninput = () => { adj[i.dataset.a] = +i.value; i.parentNode.querySelector('b').textContent = i.value; const a = adj.sh / 4; $('#edK').setAttribute('kernelMatrix', `0 ${-a} 0 ${-a} ${1 + 4 * a} ${-a} 0 ${-a} 0`); tick(); });
-  $('#edRst').onclick = () => all('#edSheet input[data-a]').forEach((i, n) => { i.value = SL[n][4]; i.oninput(); });
+  // colour / light sliders + filter presets
+  const kern = () => { const a = adj.sh / 4; $('#edK').setAttribute('kernelMatrix', `0 ${-a} 0 ${-a} ${1 + 4 * a} ${-a} 0 ${-a} 0`); };
+  const markPre = () => all('#edSheet [data-pre]').forEach(b => b.classList.toggle('on', b.dataset.pre === pre));
+  function setAdj(o, id) { Object.assign(adj, BASE, o); pre = id; all('#edSheet input[data-a]').forEach(i => { i.value = adj[i.dataset.a]; i.parentNode.querySelector('b').textContent = i.value; }); kern(); markPre(); tick(); }
+  all('#edSheet input[data-a]').forEach(i => i.oninput = () => { adj[i.dataset.a] = +i.value; i.parentNode.querySelector('b').textContent = i.value; pre = null; markPre(); kern(); tick(); });
+  all('#edSheet [data-pre]').forEach(b => b.onclick = () => setAdj(PRESETS.find(f => f[0] === b.dataset.pre)[2], b.dataset.pre));
+  $('#edRst').onclick = () => setAdj({}, 'none');
+  markPre();
   C.onload = () => { drawTL(); tick(); };
 
   async function exportVideo() {
