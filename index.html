@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#C2593F">
+  <title>نَبْرَة أوديو | استوديو فصل الصوت الاحترافي</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/pro.css">
+  <meta name="description" content="افصل الصوت من أي فيديو، قص الجزء المطلوب، وحمّله بصيغة MP3 أو WAV أو AAC. كل المعالجة على جهازك بدون رفع ملفات.">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <script src="https://unpkg.com/lucide@0.469.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-logo">
+          <i data-lucide="audio-waveform"></i>
+        </div>
+        <div>
+          <span class="brand-title">نَبْرَة أوديو</span>
+          <span class="brand-sub">استوديو فصل الصوت المحلي</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="التنقل الرئيسي">
+        <button type="button" class="tab-btn active" data-tab="studio">
+          <i data-lucide="scissors" style="width:16px;height:16px;"></i>
+          <span>الاستوديو</span>
+          <span class="tab-badge" id="outputsCountBadge">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tools">
+          <i data-lucide="wand-2" style="width:16px;height:16px;"></i>
+          <span>أدوات الصوت</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="batch">
+          <i data-lucide="layers" style="width:16px;height:16px;"></i>
+          <span>فصل متعدد</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="player">
+          <i data-lucide="play-circle" style="width:16px;height:16px;"></i>
+          <span>المشغل الشامل</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="guide">
+          <i data-lucide="book-open" style="width:16px;height:16px;"></i>
+          <span>الدليل</span>
+        </button>
+      </nav>
+
+      <div class="nav-controls">
+        <button type="button" class="icon-action-btn" id="themeToggleBtn" title="تبديل الوضع الليلي والنهاري">
+          <i data-lucide="moon" style="width:18px;height:18px;"></i>
+        </button>
+        <button type="button" class="icon-action-btn" id="openShortcutsBtn" title="اختصارات لوحة المفاتيح">
+          <i data-lucide="keyboard" style="width:18px;height:18px;"></i>
+        </button>
+        <button type="button" class="install-pwa-btn hidden" id="installPwaBtn">
+          <i data-lucide="smartphone" style="width:16px;height:16px;"></i>
+          <span>تثبيت</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-wrapper">
+
+    <!-- TAB 1: Main Audio Extraction Studio -->
+    <section class="tab-panel active" id="tab-studio">
+      <div class="hero-header">
+        <div class="pill-tag">
+          <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+          <span>معالجة محلية 100% • قص موجي • تحسين الصوت • وضع ليلي ونهاري</span>
+        </div>
+        <h1 class="hero-title">افصل الصوت، قصّ المقطع المطلوب، وقارن جميع الصيغ</h1>
+        <p class="hero-desc">شغّل الفيديو داخل الموقع، حدد البداية والنهاية من الموجة الصوتية، واستخرج الصوت بصيغ AAC و MP3 و WAV و M4A و OGG.</p>
+        <div class="trust-strip">
+          <div class="trust-item"><i data-lucide="lock" style="width:16px;height:16px;"></i>ملفاتك ما بتترفعش لأي سيرفر</div>
+          <div class="trust-item"><i data-lucide="wifi-off" style="width:16px;height:16px;"></i>يشتغل بدون إنترنت بعد التثبيت</div>
+          <div class="trust-item"><i data-lucide="zap" style="width:16px;height:16px;"></i>5 صيغ صوت وقص بالموجة</div>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <!-- Dropzone -->
+        <label class="dropzone" for="fileInput" id="dropzone">
+          <div class="dropzone-icon">
+            <i data-lucide="upload-cloud" style="width:28px;height:28px;"></i>
+          </div>
+          <div class="dropzone-title">اضغط لاختيار ملف فيديو أو اسحبه هنا</div>
+          <div class="dropzone-sub">يعمل على ملفات الموبايل والكمبيوتر بدون رفعها للإنترنت</div>
+          <div class="formats-strip">
+            <span class="chip-tag">MP4</span>
+            <span class="chip-tag">MKV</span>
+            <span class="chip-tag">MOV</span>
+            <span class="chip-tag">WEBM</span>
+            <span class="chip-tag">AVI</span>
+            <span class="chip-tag">3GP</span>
+            <span class="chip-tag">M4V</span>
+          </div>
+          <input type="file" id="fileInput" accept="video/*,.mp4,.mkv,.mov,.webm,.avi,.3gp,.m4v,.flv,.ts" />
+        </label>
+
+        <!-- Built-in Video Player & Metadata Deck -->
+        <div class="media-deck hidden" id="mediaDeck">
+          <div class="video-player-box">
+            <video id="sourceVideoPlayer" controls playsinline></video>
+            <div class="media-caption">
+              <span>معاينة الفيديو الأصلي</span>
+              <span id="videoDurationLabel">المدة: --:--</span>
+            </div>
+          </div>
+
+          <div class="file-info-box">
+            <div class="file-header-row">
+              <div class="file-title" id="selectedFileName">video.mp4</div>
+              <button type="button" class="outline-btn" id="changeFileBtn">
+                <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+                <span>تغيير</span>
+              </button>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-cell">
+                <div class="meta-label">حجم الفيديو</div>
+                <div class="meta-value" id="metaSize">-</div>
+              </div>
+              <div class="meta-cell">
+                <div class="meta-label">الحاوية</div>
+                <div class="meta-value" id="metaFormat">-</div>
+              </div>
+              <div class="meta-cell">
+                <div class="meta-label">الدقة</div>
+                <div class="meta-value" id="metaResolution">-</div>
+              </div>
+              <div class="meta-cell">
+                <div class="meta-label">الحالة</div>
+                <div class="meta-value text-accent" id="metaStatus">جاهز</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Waveform & Time Trimming Studio -->
+        <div class="waveform-studio hidden" id="waveformStudio">
+          <div class="waveform-header">
+            <div class="section-heading" style="margin-bottom:0;">
+              <i data-lucide="activity" style="width:17px;height:17px;" class="text-accent"></i>
+              <span>الموجة الصوتية وقصّ الجزء المطلوب (اختياري)</span>
+            </div>
+            <button type="button" class="outline-btn" id="resetTrimBtn">
+              <i data-lucide="rotate-ccw" style="width:13px;height:13px;"></i>
+              <span>كامل المدة</span>
+            </button>
+          </div>
+
+          <div class="waveform-canvas-wrap">
+            <canvas id="waveformCanvas"></canvas>
+          </div>
+
+          <div class="trim-controls-grid">
+            <div class="trim-field">
+              <label for="trimStartRange">نقطة البداية: <span class="trim-time-val" id="trimStartVal">00:00</span></label>
+              <input type="range" id="trimStartRange" min="0" max="99" value="0" step="0.5" />
+            </div>
+            <div class="trim-field">
+              <label for="trimEndRange">نقطة النهاية: <span class="trim-time-val" id="trimEndVal">00:00</span></label>
+              <input type="range" id="trimEndRange" min="1" max="100" value="100" step="0.5" />
+            </div>
+            <div class="trim-field">
+              <label>المدة المحددة للاستخراج</label>
+              <div class="trim-time-val" id="trimDurationVal">00:00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Format & DSP Configuration -->
+        <div class="hidden" id="configPanel">
+          <div class="section-heading">
+            <i data-lucide="sliders-horizontal" style="width:17px;height:17px;" class="text-accent"></i>
+            <span>اختر صيغة الصوت المطلوبة</span>
+          </div>
+
+          <div class="format-grid">
+            <div class="format-card active" data-format="aac" id="card-aac">
+              <div class="format-card-top">
+                <span class="format-name">AAC (الأصلي)</span>
+                <span class="format-pill">فوري • 0% فقدان</span>
+              </div>
+              <div class="format-desc">سحب مباشر لمسار الصوت من MP4/MOV في ثوانٍ بدون إعادة ضغط.</div>
+            </div>
+
+            <div class="format-card" data-format="mp3" id="card-mp3">
+              <div class="format-card-top">
+                <span class="format-name">MP3</span>
+                <span class="format-pill">الأكثر توافقاً</span>
+              </div>
+              <div class="format-desc">يعمل على جميع الهواتف، السيارات، وبرامج المونتاج بدون استثناء.</div>
+            </div>
+
+            <div class="format-card" data-format="wav" id="card-wav">
+              <div class="format-card-top">
+                <span class="format-name">WAV</span>
+                <span class="format-pill">خام غير مضغوط</span>
+              </div>
+              <div class="format-desc">صوت نقي PCM 16-bit مثالي للهندسة الصوتية والمونتاج.</div>
+            </div>
+
+            <div class="format-card" data-format="mp4" id="card-mp4">
+              <div class="format-card-top">
+                <span class="format-name">M4A / MP4</span>
+                <span class="format-pill">حاوية صوتية</span>
+              </div>
+              <div class="format-desc">ملف صوتي متوافق تماماً مع تطبيق Files من جوجل وآيفون.</div>
+            </div>
+
+            <div class="format-card" data-format="ogg" id="card-ogg">
+              <div class="format-card-top">
+                <span class="format-name">OGG / Opus</span>
+                <span class="format-pill">حجم صغير</span>
+              </div>
+              <div class="format-desc">ضغط حديث عالي الكفاءة للمحاضرات الطويلة.</div>
+            </div>
+          </div>
+
+          <!-- Bitrate, Channels & DSP Audio Enhancer -->
+          <div class="controls-bar hidden" id="controlsBar">
+            <div class="control-field" id="bitrateGroup">
+              <label for="bitrateSelect">معدل البت (Bitrate)</label>
+              <select id="bitrateSelect" class="select-input">
+                <option value="128">128 kbps (حجم صغير)</option>
+                <option value="192" selected>192 kbps (جودة عالية متوازنة)</option>
+                <option value="256">256 kbps (جودة ممتازة)</option>
+                <option value="320">320 kbps (أقصى جودة استوديو)</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="channelSelect">توزيع القنوات (Channels)</label>
+              <select id="channelSelect" class="select-input">
+                <option value="original" selected>نفس قنوات الفيديو الأصلي</option>
+                <option value="2">ستيريو (Stereo - قناتان)</option>
+                <option value="1">مونو (Mono - تقليل الحجم للنصف)</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="dspSelect">تحسين الصوت الذكي (DSP)</label>
+              <select id="dspSelect" class="select-input">
+                <option value="none" selected>بدون تعديل (الصوت الأصلي)</option>
+                <option value="normalize">موازنة الصوت (Auto Normalize)</option>
+                <option value="voice">توضيح الكلام والمحاضرات (Voice Boost)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="primary-btn" id="extractBtn">
+            <i data-lucide="sparkles" style="width:20px;height:20px;"></i>
+            <span>فصل واستخراج الصوت بالصيغة المحددة</span>
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-box hidden" id="progressBox">
+          <div class="progress-header">
+            <span id="progressTitle">جاري التحضير...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert-banner hidden" id="alertBanner">
+          <i data-lucide="info" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+          <span id="alertText"></span>
+        </div>
+
+        <!-- Multi-Format Output Comparison Deck -->
+        <div class="outputs-deck hidden" id="outputsDeck">
+          <div class="outputs-header">
+            <div class="section-heading" style="margin-bottom:0;">
+              <i data-lucide="headphones" style="width:18px;height:18px;" class="text-accent"></i>
+              <span>المسارات المستخرجة (استمع وقارن وحمّل ما يناسبك)</span>
+            </div>
+            <button type="button" class="outline-btn" id="clearOutputsBtn">
+              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+              <span>مسح القائمة</span>
+            </button>
+          </div>
+          <div class="outputs-list" id="outputsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-tools">
+      <div class="hero-header">
+        <h2 class="hero-title">قص الصوت، غيّر النبرة، وحوّله لفيديو بصورة</h2>
+        <p class="hero-desc">أدوات مجانية بتشتغل على جهازك. اختار الأداة، ارفع ملف صوت أو فيديو، وحمّل النتيجة.</p>
+      </div>
+      <div class="studio-card">
+        <div class="tl-modes">
+          <button type="button" class="tl-mode active" data-mode="cut">قص جزء من الصوت</button>
+          <button type="button" class="tl-mode" data-mode="pitch">تغيير نبرة الصوت</button>
+          <button type="button" class="tl-mode" data-mode="image">صورة + صوت = فيديو</button>
+          <button type="button" class="tl-mode" data-mode="text">تفريغ الكلام لنص + ترجمة SRT</button>
+          <button type="button" class="tl-mode" data-mode="silence">إزالة الصمت</button>
+          <button type="button" class="tl-mode" data-mode="fade">رفع الصوت وتدريج</button>
+        </div>
+        <label class="dropzone" for="tlFile" style="padding:28px 20px">
+          <div class="dropzone-title">اختار ملف صوت أو فيديو</div>
+          <div class="dropzone-sub">MP3 • WAV • M4A • OGG • MP4 • WEBM</div>
+          <input type="file" id="tlFile" accept="audio/*,video/*" />
+        </label>
+        <div class="tl-row" data-m="cut">
+          <div class="control-field"><label for="tlStart">من ثانية</label><input class="select-input" id="tlStart" type="number" min="0" step="0.1" value="0"></div>
+          <div class="control-field"><label for="tlEnd">إلى ثانية</label><input class="select-input" id="tlEnd" type="number" min="0" step="0.1" value="0"></div>
+          <div class="control-field"><label for="tlFmt">الصيغة</label><select class="select-input" id="tlFmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select></div>
+        </div>
+        <div class="tl-row" data-m="pitch">
+          <div class="control-field"><label for="tlSt">النبرة: <b id="tlStVal">0</b> نغمة</label><input type="range" id="tlSt" min="-12" max="12" step="1" value="0" style="direction:ltr"></div>
+          <div class="tl-presets"><button type="button" class="outline-btn tl-preset" data-st="6">صوت أرفع</button><button type="button" class="outline-btn tl-preset" data-st="-5">صوت أتخن</button><button type="button" class="outline-btn tl-preset" data-st="0">الأصلي</button></div>
+        </div>
+        <div class="tl-row" data-m="image">
+          <div class="control-field"><label for="tlImg">الصورة</label><input class="select-input" id="tlImg" type="file" accept="image/*"></div>
+          <div class="control-field"><label for="tlSticker">ستيكر إيموجي (اختياري)</label><input class="select-input" id="tlSticker" maxlength="4" placeholder="🔥"></div>
+        </div>
+        <div class="tl-row" data-m="text">
+          <div class="control-field"><label for="tlLang">لغة الكلام</label><select class="select-input" id="tlLang"><option value="arabic">العربية</option><option value="english">English</option><option value="">تحديد تلقائي</option></select></div>
+        </div>
+        <div class="tl-row" data-m="silence">
+          <div class="control-field"><label for="tlThr">حساسية الصمت</label><select class="select-input" id="tlThr"><option value="-45">هادئة (يشيل الصمت التام)</option><option value="-38" selected>متوسطة</option><option value="-30">قوية (يشيل الضوضاء الخفيفة)</option></select></div>
+        </div>
+        <div class="tl-row" data-m="fade">
+          <div class="control-field"><label for="tlGain">مستوى الصوت %</label><select class="select-input" id="tlGain"><option value="100">كما هو</option><option value="150" selected>أعلى 1.5×</option><option value="200">أعلى 2×</option><option value="60">أهدأ</option></select></div>
+          <div class="control-field"><label for="tlFadeIn">دخول تدريجي (ثانية)</label><input class="select-input" id="tlFadeIn" type="number" min="0" step="0.5" value="1"></div>
+          <div class="control-field"><label for="tlFadeOut">خروج تدريجي (ثانية)</label><input class="select-input" id="tlFadeOut" type="number" min="0" step="0.5" value="2"></div>
+        </div>
+        <button type="button" class="primary-btn" id="tlRun"><span>ابدأ</span></button>
+        <div class="tl-msg" id="tlMsg" role="status"></div>
+        <div class="tl-out hidden" id="tlOut"></div>
+        <div class="ad-slot hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Batch Multi-Video Extractor -->
+    <section class="tab-panel" id="tab-batch">
+      <div class="hero-header">
+        <div class="pill-tag">
+          <i data-lucide="layers" style="width:14px;height:14px;"></i>
+          <span>معالجة الدفعات المتعددة</span>
+        </div>
+        <h2 class="hero-title">افصل الصوت من عدة فيديوهات دفعة واحدة</h2>
+        <p class="hero-desc">حدد مجموعة محاضرات أو فيديوهات معاً وسيقوم الموقع باستخراج الصوت لكل ملف بالترتيب.</p>
+      </div>
+
+      <div class="studio-card">
+        <label class="dropzone" for="batchFileInput">
+          <div class="dropzone-icon">
+            <i data-lucide="folder-plus" style="width:28px;height:28px;"></i>
+          </div>
+          <div class="dropzone-title">اضغط لاختيار عدة فيديوهات معاً</div>
+          <div class="dropzone-sub">يمكنك تحديد أكثر من ملف في نفس الوقت</div>
+          <input type="file" id="batchFileInput" multiple accept="video/*,.mp4,.mkv,.mov,.webm,.avi" />
+        </label>
+
+        <div class="controls-bar" style="margin-top:16px;">
+          <div class="control-field">
+            <label for="batchFormatSelect">صيغة التصدير لجميع الملفات</label>
+            <select id="batchFormatSelect" class="select-input">
+              <option value="aac" selected>AAC (سحب فوري لملفات MP4)</option>
+              <option value="mp3">MP3 (192 kbps - متوافق مع الكل)</option>
+              <option value="wav">WAV (جودة خام غير مضغوطة)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn hidden" id="startBatchBtn">
+          <i data-lucide="play" style="width:18px;height:18px;"></i>
+          <span>بدء استخراج الصوت لجميع الملفات</span>
+        </button>
+
+        <div class="batch-list" id="batchList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Universal Media Player -->
+    <section class="tab-panel" id="tab-player">
+      <div class="hero-header">
+        <div class="pill-tag">
+          <i data-lucide="play" style="width:14px;height:14px;"></i>
+          <span>مشغل محلي شامل مع التحكم في السرعة</span>
+        </div>
+        <h2 class="hero-title">شغّل واختبر أي ملف صوتي أو فيديو على جهازك</h2>
+        <p class="hero-desc">افتح ملفات AAC أو WAV أو MP3 أو M4A أو OGG أو MP4 مع إمكانية تسريع التشغيل للمحاضرات.</p>
+      </div>
+
+      <div class="studio-card">
+        <label class="dropzone" for="labFileInput">
+          <div class="dropzone-icon">
+            <i data-lucide="disc" style="width:28px;height:28px;"></i>
+          </div>
+          <div class="dropzone-title">اختر أي ملف صوتي أو فيديو لتشغيله</div>
+          <div class="dropzone-sub">يدعم AAC • MP3 • WAV • M4A • OGG • MP4 • WEBM • MKV</div>
+          <input type="file" id="labFileInput" accept="audio/*,video/*,.aac,.m4a,.mp3,.wav,.ogg,.opus,.mp4,.webm,.mkv,.mov" />
+        </label>
+
+        <div class="lab-player-stage hidden" id="labStage">
+          <div class="file-header-row" style="margin-bottom:14px;">
+            <div>
+              <div class="file-title" id="labFileName">-</div>
+              <div class="dropzone-sub" id="labFileInfo">-</div>
+            </div>
+          </div>
+
+          <div class="lab-media-container hidden" id="labVideoContainer">
+            <video id="labVideoPlayer" controls playsinline></video>
+          </div>
+
+          <div class="lab-audio-wrapper hidden" id="labAudioWrapper">
+            <i data-lucide="music" style="width:32px;height:32px;" class="text-accent"></i>
+            <div style="font-weight:700; margin-top:6px;">مشغل الصوت المباشر</div>
+            <audio id="labAudioPlayer" controls></audio>
+          </div>
+
+          <div class="speed-pills">
+            <span class="dropzone-sub">سرعة التشغيل:</span>
+            <button type="button" class="speed-btn" data-speed="0.75">0.75x</button>
+            <button type="button" class="speed-btn active" data-speed="1">1.0x</button>
+            <button type="button" class="speed-btn" data-speed="1.25">1.25x</button>
+            <button type="button" class="speed-btn" data-speed="1.5">1.5x</button>
+            <button type="button" class="speed-btn" data-speed="2">2.0x</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Formats Guide -->
+    <section class="tab-panel" id="tab-guide">
+      <div class="hero-header">
+        <div class="pill-tag">
+          <i data-lucide="layers" style="width:14px;height:14px;"></i>
+          <span>المرجع الهندسي للصيغ</span>
+        </div>
+        <h2 class="hero-title">الفرق بين صيغ الصوت ومتى تستخدم كل صيغة</h2>
+        <p class="hero-desc">دليل عملي يوضح الفرق بين السحب المباشر (Demuxing) وإعادة الترميز (Re-encoding).</p>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h3><i data-lucide="zap" style="width:18px;height:18px;"></i> AAC (السحب المباشر)</h3>
+          <p>ينسخ بيانات الصوت الموجودة داخل حاوية MP4/MOV كما هي بدون فك ضغط أو إعادة تشفير. أسرع خيار للمحاضرات الطويلة جداً ويحافظ على 100% من الجودة الأصلية.</p>
+        </div>
+        <div class="guide-card">
+          <h3><i data-lucide="music" style="width:18px;height:18px;"></i> MP3 (التوافق الشامل)</h3>
+          <p>يعيد ترميز الصوت بصيغة MP3 القياسية التي تعمل على جميع الهواتف، مشغلات السيارات، وتطبيقات المونتاج دون استثناء.</p>
+        </div>
+        <div class="guide-card">
+          <h3><i data-lucide="sliders" style="width:18px;height:18px;"></i> WAV (الجودة الخام)</h3>
+          <p>يفك ضغط الصوت ويحفظه كبيانات PCM غير مضغوطة. حجمه كبير لكنه الخيار القياسي للهندسة الصوتية والمونتاج الاحترافي.</p>
+        </div>
+        <div class="guide-card">
+          <h3><i data-lucide="smartphone" style="width:18px;height:18px;"></i> M4A / MP4 (حاوية صوتية)</h3>
+          <p>يضع مسار الصوت داخل حاوية MP4 صوتية بدون فيديو، مما يضمن توافقاً ممتازاً مع مدير ملفات جوجل ومشغلات أندرويد وآيفون.</p>
+        </div>
+        <div class="guide-card">
+          <h3><i data-lucide="mic" style="width:18px;height:18px;"></i> تحسين الصوت (DSP)</h3>
+          <p>ميزة <strong>توضيح الكلام</strong> ترفع الصوت المنخفض وتوازن الترددات لجعل المحاضرات المسجلة عن بُعد أكثر وضوحاً.</p>
+        </div>
+        <div class="guide-card">
+          <h3><i data-lucide="download-cloud" style="width:18px;height:18px;"></i> التثبيت كتطبيق (PWA)</h3>
+          <p>بعد رفع مجلد المشروع على GitHub Pages، يمكنك تثبيته على شاشة هاتفك الرئيسية ليعمل كتطبيق مستقل وبدون إنترنت.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop hidden" id="shortcutsModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="section-heading" style="margin-bottom:0;">
+          <i data-lucide="keyboard" style="width:18px;height:18px;" class="text-accent"></i>
+          <span>اختصارات لوحة المفاتيح</span>
+        </div>
+        <button type="button" class="outline-btn" id="closeShortcutsBtn">إغلاق</button>
+      </div>
+      <div class="shortcut-row">
+        <span>تشغيل / إيقاف معاينة الفيديو</span>
+        <span class="kbd-tag">Space</span>
+      </div>
+      <div class="shortcut-row">
+        <span>تحديد البداية / النهاية من مكان التشغيل</span>
+        <span class="kbd-tag">I / O</span>
+      </div>
+      <div class="shortcut-row">
+        <span>تقديم / تأخير 5 ثوانٍ</span>
+        <span class="kbd-tag">L / J</span>
+      </div>
+      <div class="shortcut-row">
+        <span>فتح / إغلاق نافذة الاختصارات</span>
+        <span class="kbd-tag">?</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <a href="./privacy.html">الخصوصية والشروط</a>
+    نَبْرَة أوديو • استوديو ويب متكامل لفصل ومعالجة الصوتيات محلياً
+  </footer>
+
+  <script src="./js/audio-engines.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/pro.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/tools.js"></script>
+  <script src="./js/ai.js"></script>
+</body>
+</html>
