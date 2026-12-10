@@ -1,0 +1,14 @@
+/* UX layer 3: floating colored tab bar, help button */
+.help-btn{font-weight:800;font-size:1.25rem;color:var(--accent);border-color:var(--accent-border)}
+.help-btn.active{background:var(--accent);color:#fff}
+@media(max-width:760px){
+.nav-tabs{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;justify-self:auto;grid-template-columns:repeat(4,1fr);border:0;border-radius:26px;padding:8px;gap:6px;background:linear-gradient(135deg,var(--accent),var(--accent-hover));box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.14)}
+.tab-btn{color:rgba(255,255,255,.85);min-height:62px}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{background:#fff;color:var(--accent);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.tab-btn.active::after{display:none}
+.tab-badge{background:#fff;color:var(--accent)}
+.tab-btn.active .tab-badge{background:var(--accent);color:#fff}
+body.app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.toast-host{bottom:calc(116px + env(safe-area-inset-bottom))}
+}
