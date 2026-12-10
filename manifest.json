@@ -1,0 +1,19 @@
+{
+  "name": "نَبْرَة أوديو - استوديو فصل الصوت",
+  "short_name": "نَبْرَة أوديو",
+  "description": "فصل واستخراج الصوت من أي فيديو بجميع الصيغ (AAC, MP3, WAV, M4A, OGG) مع القص الموجي وتحسين الصوت",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5F2EB",
+  "theme_color": "#C2593F",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
